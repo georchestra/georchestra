@@ -31,6 +31,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import lombok.Setter;
+import org.apache.commons.lang3.RandomStringUtils;
 import org.georchestra.commons.security.SecurityHeaders;
 import org.georchestra.console.ws.utils.LogUtils;
 import org.georchestra.console.ws.utils.PasswordUtils;
@@ -53,6 +54,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.support.SessionStatus;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -125,6 +127,9 @@ public class EditUserDetailsFormController {
             model.addAttribute("isReferentOrSuperUser", isReferentOrSuperUser(userAccount));
             model.addAttribute("gdprAllowAccountDeletion", gdprAllowAccountDeletion);
 
+            if (model.containsAttribute("generatedPassword")) {
+                response.setHeader("Cache-Control", "no-store");
+            }
             HttpSession session = request.getSession();
             for (String f : fields) {
                 if (this.validation.isUserFieldRequired(f)) {
@@ -136,6 +141,31 @@ public class EditUserDetailsFormController {
 
         } catch (Exception e) {
             e.printStackTrace();
+            throw new IOException(e);
+        }
+    }
+
+    /**
+     * Generates a random password for an OAuth2 user (so that they can use HTTP
+     * basic auth), stores it hashed and displays it only once.
+     */
+    @PostMapping("/account/userdetails/generatePassword")
+    @PreAuthorize("isAuthenticated()")
+    public String generatePassword(HttpServletRequest request, HttpServletResponse response,
+            RedirectAttributes redirectAttributes) throws IOException {
+        String username = SecurityHeaders.decode(request.getHeader(SEC_USERNAME));
+        try {
+            Account account = this.accountDao.findByUID(username);
+            if (account.getOAuth2Provider() == null) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                return null;
+            }
+            String pwd = RandomStringUtils.secure().nextAlphanumeric(16);
+            accountDao.changePassword(account.getUid(), pwd);
+            // displayed once by the next GET, then dropped from the session
+            redirectAttributes.addFlashAttribute("generatedPassword", pwd);
+            return "redirect:/account/userdetails";
+        } catch (DataServiceException e) {
             throw new IOException(e);
         }
     }
