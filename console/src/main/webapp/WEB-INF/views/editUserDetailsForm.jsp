@@ -150,6 +150,31 @@ var gdprAllowAccountDeletion = ${gdprAllowAccountDeletion};
       </t:textarea>
     </fieldset>
 
+    <c:if test="${editUserDetailsFormBean.isOAuth2}">
+      <fieldset>
+        <legend><s:message code="editUserDetailsForm.fieldset.credentials"/></legend>
+        <div class="form-group">
+          <label class="col-lg-4 control-label"><s:message code="uid.label"/></label>
+          <div class="col-lg-8">
+            <p class="form-control-static"><c:out value="${editUserDetailsFormBean.uid}"/></p>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="col-lg-4 control-label"><s:message code="password.label"/></label>
+          <div class="col-lg-8">
+            <c:if test="${not empty generatedPassword}">
+              <p class="form-control-static"><code><c:out value="${generatedPassword}"/></code></p>
+              <p class="help-block"><s:message code="editUserDetailsForm.generatePassword.once"/></p>
+            </c:if>
+            <button type="submit" class="btn btn-default" formaction='<c:out value="${publicContextPath}/account/userdetails/generatePassword"/>' formnovalidate
+                    onclick="return confirm('<s:message code="editUserDetailsForm.generatePassword.confirm" javaScriptEscape="true"/>')">
+              <s:message code="editUserDetailsForm.generatePassword.button"/>
+            </button>
+          </div>
+        </div>
+      </fieldset>
+    </c:if>
+
     <c:if test="${!editUserDetailsFormBean.isOAuth2 && !editUserDetailsFormBean.isExternalAuth}">
       <fieldset>
         <legend><s:message code="editUserDetailsForm.fieldset.credentials"/></legend>
