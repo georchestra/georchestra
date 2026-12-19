@@ -148,12 +148,13 @@ angular.module('manager', [
       $translate
         .useSanitizeValueStrategy('escape')
         .useStaticFilesLoader({ prefix: $uri + 'manager/public/lang/', suffix: '.json' })
-        .registerAvailableLanguageKeys(['en', 'fr', 'de', 'es', 'nl'], {
+        .registerAvailableLanguageKeys(['en', 'fr', 'de', 'es', 'nl', 'sv'], {
           'en_*': 'en',
           'fr_*': 'fr',
           'de_*': 'de',
           'es_*': 'es',
           'nl_*': 'nl',
+          'sv_*': 'sv',
           '*': 'en'
         })
         .determinePreferredLanguage()
