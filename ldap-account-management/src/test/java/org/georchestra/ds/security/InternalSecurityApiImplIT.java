@@ -131,6 +131,7 @@ public class InternalSecurityApiImplIT {
             assertTrue(found.isPresent());
             assertEquals(found.get(), expected);
         });
+        assertTrue(orgs.findByShortName("unknown-org").isEmpty());
     }
 
     public @Test void organizationsApiGetLogo() throws NoSuchAlgorithmException {
