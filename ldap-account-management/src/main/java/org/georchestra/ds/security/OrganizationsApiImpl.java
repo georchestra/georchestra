@@ -32,6 +32,7 @@ import org.georchestra.ds.orgs.OrgsDao;
 import org.georchestra.security.api.OrganizationsApi;
 import org.georchestra.security.model.Organization;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.ldap.NameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import lombok.Setter;
@@ -61,9 +62,13 @@ public class OrganizationsApiImpl implements OrganizationsApi {
 
     @Override
     public Optional<Organization> findByShortName(String shortName) {
-        return Optional.ofNullable(orgsDao.findByCommonName(shortName))//
-                .filter(not(Org::isPending))//
-                .map(orgMapper::map);
+        try {
+            return Optional.ofNullable(orgsDao.findByCommonName(shortName))//
+                    .filter(not(Org::isPending))//
+                    .map(orgMapper::map);
+        } catch (NameNotFoundException e) {
+            return Optional.empty();
+        }
     }
 
     @Override
